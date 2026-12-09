@@ -496,7 +496,7 @@ class Component extends DCLogic {
     // hero ring
     const ring = r.querySelector('[data-ring]'), ringwrap = r.querySelector('[data-ringwrap]'), hero = r.querySelector('[data-hero]');
     const srcs = ['assets/popcom15-m.webp', 'assets/cakema-m.webp', 'assets/arthur-richard-m.webp', 'assets/fidele-m.webp', 'assets/casarosa-m.webp'];
-    const NP = 16, STEP = 360 / NP;
+    const NP = srcs.length * 3, STEP = 360 / NP;
     ring.innerHTML = '';
     const cards = [];
     for (let i = 0; i < NP; i++) {
