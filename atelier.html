@@ -296,7 +296,7 @@ const CASES = [
   { key: 'cake', name: 'Cake’Ma', job: 'Gâteaux de mariage — Aurillac', src: 'assets/cakema.webp', url: 'https://cakema.fr/' },
   { key: 'pop', name: 'POP COM’15', job: 'Communication & réseaux sociaux — Cantal', src: 'assets/popcom15.webp', url: 'https://popcom15.fr/' },
   { key: 'paint', name: 'Arthur Richard', job: 'Peintre & second œuvre — Nevers', src: 'assets/arthur-richard.webp', url: 'https://entreprise-arthur-richard.fr/' },
-  { key: 'fid', name: 'fidèle.', job: 'Ma carte de fidélité digitale pour commerçants', src: 'assets/fidele.webp', url: 'https://hellofidele.fr/' }
+  { key: 'casa', name: 'Casa Rosa', job: 'Traiteur fait maison — Aurillac', src: 'assets/casarosa.webp', url: 'https://casarosa15.com/' }
 ];
 CASES.forEach(c => { c.img = new Image(); c.img.src = c.src; });
 function drawBoot(x, p) {
@@ -465,15 +465,20 @@ const pop = new THREE.Group(); pop.name = 'popcorn'; pop.position.set(.6, TOP, -
 
 // PAINT POT (Arthur Richard)
 const paint = new THREE.Group(); paint.name = 'paint-pot'; paint.position.set(-.2, TOP, .22); scene.add(paint);
+const paintLift = []; // auto-illuminé la nuit pour rester bien visible dans le noir
 {
-  mk(new THREE.CylinderGeometry(.048, .048, .088, 48, 1, true), M.tin, paint, 'can').position.y = .044;
+  const tinMat = new THREE.MeshStandardMaterial({ color: '#C9CFD4', roughness: .45, metalness: .18, emissive: '#D4DDE2', emissiveIntensity: 0, name: 'tin' });
+  mk(new THREE.CylinderGeometry(.048, .048, .088, 48, 1, true), tinMat, paint, 'can').position.y = .044;
   const inner = new THREE.Mesh(new THREE.CylinderGeometry(.047, .047, .086, 48, 1, true), new THREE.MeshStandardMaterial({ color: '#7F858A', metalness: .8, roughness: .4, side: THREE.BackSide, name: 'can-inner' })); inner.position.y = .044; paint.add(inner);
   mk(new THREE.CylinderGeometry(.0465, .0465, .002, 48), M.red, paint, 'paint').position.y = .076;
-  mk(new THREE.CylinderGeometry(.048, .048, .002, 48), M.tin, paint, 'can-bottom').position.y = .001;
-  const rim = mk(new THREE.TorusGeometry(.048, .0028, 12, 48), M.tin, paint, 'rim'); rim.rotation.x = Math.PI / 2; rim.position.y = .088;
+  mk(new THREE.CylinderGeometry(.048, .048, .002, 48), tinMat, paint, 'can-bottom').position.y = .001;
+  const rim = mk(new THREE.TorusGeometry(.048, .0028, 12, 48), tinMat, paint, 'rim'); rim.rotation.x = Math.PI / 2; rim.position.y = .088;
   const c = cv(512, 128), x = c.getContext('2d'); x.fillStyle = '#C9161C'; x.fillRect(0, 0, 512, 128);
   x.fillStyle = '#fff'; x.font = '700 54px Geist, sans-serif'; x.fillText('AR', 30, 84); x.fillText('AR', 286, 84); x.fillRect(0, 108, 512, 6);
-  const lab = mk(new THREE.CylinderGeometry(.0486, .0486, .044, 48, 1, true), new THREE.MeshStandardMaterial({ map: ctex(c), roughness: .5, name: 'can-label' }), paint, 'can-label'); lab.position.y = .04;
+  const labTex = ctex(c);
+  const labMat = new THREE.MeshStandardMaterial({ map: labTex, roughness: .5, emissive: '#ffffff', emissiveMap: labTex, emissiveIntensity: 0, name: 'can-label' });
+  const lab = mk(new THREE.CylinderGeometry(.0486, .0486, .044, 48, 1, true), labMat, paint, 'can-label'); lab.position.y = .04;
+  paintLift.push(tinMat, labMat);
   [[0.4, .022], [2.2, .03], [4.1, .016]].forEach(([a, l]) => { const d = mk(new THREE.CapsuleGeometry(.0035, l, 4, 8), M.red, paint, 'drip'); d.position.set(Math.cos(a) * .0492, .088 - l / 2 - .002, Math.sin(a) * .0492); });
   const brush = new THREE.Group(); brush.position.set(-.012, .074, .004); brush.rotation.set(.15, 0, -.62); paint.add(brush);
   mk(new THREE.BoxGeometry(.034, .036, .011), M.dark, brush, 'bristles').position.y = .0;
@@ -482,21 +487,51 @@ const paint = new THREE.Group(); paint.name = 'paint-pot'; paint.position.set(-.
   const hd = mk(new THREE.CylinderGeometry(.0065, .0075, .13, 16), M.wood, brush, 'handle'); hd.position.y = .108;
 }
 
-// FIDELE (carte + tampon)
-const fidG = new THREE.Group(); fidG.name = 'fidele'; fidG.position.set(-.6, TOP, .24); fidG.rotation.y = .35; scene.add(fidG);
+// CASA ROSA (boîte repas traiteur : barquette ouverte, nourriture, fourchette plantée)
+const casaG = new THREE.Group(); casaG.name = 'casarosa'; casaG.position.set(-.6, TOP, .24); casaG.rotation.y = .3; scene.add(casaG);
 {
-  const c = cv(512, 320), x = c.getContext('2d');
-  x.fillStyle = '#F2553D'; x.fillRect(0, 0, 512, 320);
-  x.fillStyle = '#fff'; x.font = '700 56px Geist, sans-serif'; x.fillText('fidèle.', 34, 84);
-  for (let i = 0; i < 10; i++) { const cx = 70 + (i % 5) * 92, cy = 172 + Math.floor(i / 5) * 86; x.beginPath(); x.arc(cx, cy, 30, 0, Math.PI * 2); if (i < 7) { x.fillStyle = '#fff'; x.fill(); } else { x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 4; x.stroke(); } }
-  const side = new THREE.MeshStandardMaterial({ color: '#F2553D', roughness: .45, name: 'fidele-card' });
-  const top = new THREE.MeshStandardMaterial({ map: ctex(c), roughness: .4, name: 'fidele-print' });
-  const card = mk(new THREE.BoxGeometry(.086, .003, .054), [side, side, top, side, side, side], fidG, 'fidele-card'); card.position.y = .0015;
-  const st = new THREE.Group(); st.position.set(.07, 0, -.012); fidG.add(st);
-  mk(new THREE.CylinderGeometry(.021, .021, .006, 32), M.dark, st, 'stamp-rubber').position.y = .003;
-  mk(new THREE.CylinderGeometry(.023, .023, .016, 32), new THREE.MeshStandardMaterial({ color: '#F2553D', roughness: .5, name: 'stamp-body' }), st, 'stamp-body').position.y = .014;
-  mk(new THREE.CylinderGeometry(.007, .009, .03, 20), M.wood, st, 'stamp-neck').position.y = .037;
-  mk(new THREE.SphereGeometry(.017, 24, 16), M.wood, st, 'stamp-knob').position.y = .062;
+  const kraft = new THREE.MeshStandardMaterial({ color: '#B98A5A', roughness: .82, name: 'box' });
+  const liner = new THREE.MeshStandardMaterial({ color: '#F3ECDD', roughness: .72, name: 'box-liner' });
+  const band = new THREE.MeshStandardMaterial({ color: '#8D1D2C', roughness: .5, name: 'box-band' });
+  const foodBase = new THREE.MeshStandardMaterial({ color: '#E7C98A', roughness: .8, flatShading: true, name: 'food-base' });
+  const tomatoMat = new THREE.MeshStandardMaterial({ color: '#D8392A', roughness: .3, name: 'tomato' });
+  const cukeMat = new THREE.MeshStandardMaterial({ color: '#4E8C3F', roughness: .55, flatShading: true, name: 'cucumber' });
+  const carrotMat = new THREE.MeshStandardMaterial({ color: '#E07B2E', roughness: .5, flatShading: true, name: 'carrot' });
+  const pastaMat = new THREE.MeshStandardMaterial({ color: '#EBD08A', roughness: .7, flatShading: true, name: 'pasta' });
+  const herbMat = new THREE.MeshStandardMaterial({ color: '#3C6B2E', roughness: .6, name: 'herb' });
+  // barquette repas rectangulaire, ouverte
+  const BW = .122, BD = .082, BH = .03, TW = .005;
+  mk(new THREE.BoxGeometry(BW, .006, BD), kraft, casaG, 'box-bottom').position.y = .003;
+  mk(new THREE.BoxGeometry(BW, BH, TW), kraft, casaG, 'box-wall').position.set(0, .018, BD / 2 - TW / 2);
+  mk(new THREE.BoxGeometry(BW, BH, TW), kraft, casaG, 'box-wall').position.set(0, .018, -BD / 2 + TW / 2);
+  mk(new THREE.BoxGeometry(TW, BH, BD - 2 * TW), kraft, casaG, 'box-wall').position.set(BW / 2 - TW / 2, .018, 0);
+  mk(new THREE.BoxGeometry(TW, BH, BD - 2 * TW), kraft, casaG, 'box-wall').position.set(-BW / 2 + TW / 2, .018, 0);
+  mk(new THREE.BoxGeometry(BW - 2 * TW, .002, BD - 2 * TW), liner, casaG, 'box-liner').position.y = .007;
+  mk(new THREE.BoxGeometry(BW + .002, .007, .003), band, casaG, 'box-band').position.set(0, .013, BD / 2 + .0005);
+  // couvercle ouvert, charnière à l'arrière
+  const lid = new THREE.Group(); lid.position.set(0, BH, -BD / 2 + TW / 2); lid.rotation.x = -2.2; casaG.add(lid);
+  mk(new THREE.BoxGeometry(BW, .004, BD), kraft, lid, 'box-lid').position.z = BD / 2 - TW / 2;
+  mk(new THREE.BoxGeometry(BW - .012, .0012, BD - .012), liner, lid, 'box-lid-liner').position.set(0, -.0028, BD / 2 - TW / 2);
+  // nourriture dans la barquette
+  const base = mk(new THREE.SphereGeometry(.05, 24, 16), foodBase, casaG, 'food'); base.scale.set(1.0, .22, .58); base.position.set(0, .011, 0);
+  const place = (geo, mat, x, y, z, rx, ry, rz, s) => { const m = mk(geo, mat, casaG, 'food'); m.position.set(x, .011 + y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); if (s) m.scale.setScalar(s); return m; };
+  const TOM = new THREE.SphereGeometry(.01, 20, 14);
+  place(TOM, tomatoMat, -.03, .005, .004); place(TOM, tomatoMat, -.008, .007, -.012); place(TOM, tomatoMat, .032, .004, .008, 0, 0, 0, .9);
+  const CUKE = new THREE.CylinderGeometry(.0055, .0055, .022, 18);
+  place(CUKE, cukeMat, -.036, .005, -.006, .2, .5, 1.35); place(CUKE, cukeMat, .02, .006, .014, -.3, -.4, 1.2);
+  const CARR = new THREE.BoxGeometry(.02, .003, .01);
+  place(CARR, carrotMat, .034, .003, -.008, 0, .4, .12); place(CARR, carrotMat, .03, .006, -.016, 0, -.2, .18);
+  const PEN = new THREE.CylinderGeometry(.006, .006, .015, 14, 1, true);
+  place(PEN, pastaMat, .016, .008, .016, 1.2, .3, .5); place(PEN, pastaMat, .03, .009, -.012, .9, -.4, 1.1); place(PEN, pastaMat, -.018, .01, -.01, 1.1, .2, .3);
+  const HERB = new THREE.SphereGeometry(.0045, 10, 8);
+  place(HERB, herbMat, .004, .015, .004); place(HERB, herbMat, .02, .013, .003); place(HERB, herbMat, -.02, .014, .008, 0, 0, 0, .8);
+  // fourchette plantée dans la barquette (acier mat clair : lisible de jour comme de nuit)
+  const forkMat = new THREE.MeshStandardMaterial({ color: '#D9DDE1', metalness: .55, roughness: .33, name: 'fork' });
+  const fork = new THREE.Group(); fork.position.set(.008, .024, -.002); fork.rotation.set(-.18, .4, .15); casaG.add(fork);
+  mk(new THREE.BoxGeometry(.0095, .08, .004), forkMat, fork, 'fork-handle').position.y = .052;
+  mk(new THREE.BoxGeometry(.02, .016, .005), forkMat, fork, 'fork-head').position.y = .006;
+  const TINE = new THREE.BoxGeometry(.0032, .026, .004);
+  [-.0066, -.0022, .0022, .0066].forEach(tx => { const t = mk(TINE, forkMat, fork, 'fork-tine'); t.position.set(tx, -.016, 0); });
 }
 
 // LIGHTS
@@ -521,7 +556,7 @@ const picks = [
   { root: cake, kind: 'case', ci: 0, label: 'Cake’Ma' },
   { root: pop, kind: 'case', ci: 1, label: 'POP COM’15' },
   { root: paint, kind: 'case', ci: 2, label: 'Arthur Richard' },
-  { root: fidG, kind: 'case', ci: 3, label: 'fidèle.' },
+  { root: casaG, kind: 'case', ci: 3, label: 'Casa Rosa' },
   { root: lamp, kind: 'lamp', label: 'La lampe' },
   { root: book, kind: 'offer', label: 'Mon offre' },
   { root: phone, kind: 'call', label: 'M’appeler' },
@@ -586,6 +621,7 @@ function applyEnv() {
   bulbMat.emissiveIntensity = 3.2 * L; shadeIn.material.emissiveIntensity = .6 * L;
   dust.material.opacity = LITE ? 0 : .65 * L;
   scrLight.intensity = .12 + .35 * n;
+  for (let i = 0; i < paintLift.length; i++) paintLift[i].emissiveIntensity = (i ? .32 : .26) * n;
   scene.background.copy(BG_DAY).lerp(BG_NIGHT, n);
 }
 applyEnv();
@@ -800,13 +836,13 @@ const LINES = {
   cake: ['Touche pas, celui-là il est à moi.', 'J’ai dit non.', 'Bon, une part. Mais c’est 490 €.'],
   pop: ['Sers-toi, j’en ai fait pour deux.'],
   paint: ['Attention, c’est encore frais !'],
-  fid: ['Encore 4 passages et t’as un café.'],
+  casa: ['Fait maison par Céline. Et crois-moi, c’est bon.'],
   offer: ['Oui, c’est vraiment 490 €. Non, y a pas de piège.'],
   call: ['Décroche, c’est peut-être toi !'],
   mug: ['C’est mon 4e. Je vais très bien.', 'C’est mon 5e. Tout va bien.', 'Arrête, je vais plus dormir.']
 };
 const IDLE_LINES = ['Tu cherches quelque chose ? Le téléphone est à droite.', 'Tu peux toucher, hein. Ça mord pas.', 'Je reste là. J’ai le temps.'];
-const CASE_KEYS = ['cake', 'pop', 'paint', 'fid'];
+const CASE_KEYS = ['cake', 'pop', 'paint', 'casa'];
 const sayEl = $('say'), sayCount = {}, sayHead = new THREE.Vector3();
 let sayTimer = 0, sayAnchored = false, lastAct = performance.now(), idleSaid = 0, lampClicks = 0, lampClickT = 0;
 addEventListener('pointerdown', () => { lastAct = performance.now(); }, true);
